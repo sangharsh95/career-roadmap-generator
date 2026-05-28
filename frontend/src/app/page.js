@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import RoadmapCard from '../components/RoadmapCard';
 import { Sparkles, ArrowRight, Code2, Briefcase, Zap } from 'lucide-react';
@@ -13,13 +13,22 @@ export default function Home() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [generatedRoadmap, setGeneratedRoadmap] = useState(null);
+  const roadmapRef = useRef(null);
+
+  useEffect(() => {
+    if (generatedRoadmap && roadmapRef.current) {
+      roadmapRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [generatedRoadmap]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
+    console.log("Submitting form with data:", formData);
     
     try {
-      const response = await fetch('http://localhost:5000/roadmap/generate', {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+      const response = await fetch(`${apiUrl}/roadmap/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -28,6 +37,8 @@ export default function Home() {
       });
       
       const data = await response.json();
+      console.log("Received response from backend:", data);
+      
       if (response.ok) {
         setGeneratedRoadmap(data);
       } else {
@@ -154,7 +165,7 @@ export default function Home() {
 
       {/* Generated Roadmap Display */}
       {generatedRoadmap && (
-        <div className="pt-8">
+        <div className="pt-8" ref={roadmapRef}>
           <h3 className="text-xl font-bold text-slate-300 mb-6 text-center">Your Personalized Roadmap</h3>
           <RoadmapCard roadmap={generatedRoadmap} />
         </div>

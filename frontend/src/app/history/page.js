@@ -16,7 +16,8 @@ export default function HistoryPage() {
 
   const fetchRoadmaps = async () => {
     try {
-      const response = await fetch('http://localhost:5000/roadmap');
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+      const response = await fetch(`${apiUrl}/roadmap`);
       if (!response.ok) throw new Error('Failed to fetch roadmaps');
       const data = await response.json();
       setRoadmaps(data);
@@ -32,7 +33,8 @@ export default function HistoryPage() {
     if (!confirm('Are you sure you want to delete this roadmap?')) return;
     
     try {
-      const response = await fetch(`http://localhost:5000/roadmap/${id}`, {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+      const response = await fetch(`${apiUrl}/roadmap/${id}`, {
         method: 'DELETE'
       });
       if (response.ok) {

@@ -1,3 +1,4 @@
+"use client";
 import { CheckCircle2, ChevronRight, Calendar, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
